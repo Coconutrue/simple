@@ -1,0 +1,11 @@
+<div class="mb-4">
+                    {{ form.image.label(class="form-label fw-bold") }}
+                    <div class="image-upload-area" onclick="document.getElementById('image-input').click()">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p class="mb-1">Нажмите для выбора изображения</p>
+                        <small class="text-muted">Поддерживаемые форматы: JPG, PNG, GIF</small>
+                        {{ form.image(class="d-none", id="image-input", accept="image/*") }}
+                    </div>
+
+
+                {{ form.hidden_tag() }}

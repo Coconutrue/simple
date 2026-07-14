@@ -1,0 +1,30 @@
+    if form.validate_on_submit():
+        db_sess = db_session.create_session()
+        news = News()
+        news.title = form.title.data
+        news.content = form.content.data
+        news.category = form.category.data
+        news.user_id = current_user.id
+        saved_filepath = None
+        try:
+            if form.image.data:
+                file = form.image.data
+                if file and file.filename:
+                    allowed_ext = {'jpg', 'jpeg', 'png', 'gif'}
+                    ext = file.filename.rsplit('.', 1)[1].lower() if '.' in file.filename else 'jpg'
+                    if ext not in allowed_ext:
+                        form.image.errors.append("Не поддерживаемый формат")
+                        return render_template('add_news.html', title='Добавление новости', form=form)
+                    filename = f"{uuid.uuid4().hex}.{ext}"
+                    filepath = os.path.join(app.config['NEWS_UPLOAD_FOLDER'], filename)
+                    file.save(filepath)
+                    saved_filepath = filepath
+                    if not check_r(filepath):
+                        os.remove(filepath)
+                        form.image.errors.append("Файл слишком большой")
+                        return render_template('add_news.html', title='Добавление новости', form=form)
+                    if not check_img(filepath):
+                        os.remove(filepath)
+                        form.image.errors.append("Файл повреждён или не является изображением")
+                        return render_template('add_news.html', title='Добавление новости', form=form)
+                    news.image = f"/static/uploads/{filename}"

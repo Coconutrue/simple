@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <title>Главная</title>
+    <link rel="stylesheet" href="/static/css/cropper.min.css">
+</head>
+<body>
+<div class="container-lg">
+    {{ form.hidden_tag() }}
+    <div class="row justify-content-center mt-4">
+        <div class="col-12">
+            <div class="card-container">
+                <!-- Первая карточка с изображением -->
+                {% if file == None %}
+                    <div class="card empty-card">
+                        <div class="card-body text-center">
+                        <h5>Пустая карточка</h5>
+                        <p class="text-muted">Здесь нужно будет выделить изображение</p>
+                            <form method="post" enctype="multipart/form-data">
+                                {{ form.get_image.label(class="form-label fw-bold") }}
+                                <div class="image-upload-area" onclick="document.getElementById('get_image').click()">
+                                    {{ form.get_image(class="d-none", id="get_image", accept="image/*") }}
+                                </div>
+
+
+
+                                {{ form.submit(class="btn btn-primary mt-2", style="width: 100%;") }}
+                            </form>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <div class="card">
+                        <img src="{{ file }}" class="card-img-top" id="my-image" alt="Изображение">
+                        <div class="card-body">
+                            <form method="post" enctype="multipart/form-data">
+                                {{ form.del_back.label(class="form-label fw-bold") }}
+                                <div class="image-upload-area" onclick="document.getElementById('del_back').click()">
+                                    {{ form.del_back(class="d-none", id="del_back", accept="image/*") }}
+                                </div>
+
+
+
+                                {{ form.submit_del(class="btn btn-primary mt-2 my-button", style="width: 100%;") }}
+                            </form>
+                            {% if mess %}
+                                <div class="mt-2 alert alert-info" role="alert">
+                                    {{ mess }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Вторая карточка с результатом или пустая -->
+                {% if file_res == None %}
+                    <div class="card empty-card">
+                        <div class="card-body text-center">
+                            <h5>Пустая карточка</h5>
+                            <p class="text-muted">Здесь будет результат</p>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="card">
+                        <img src="{{ file_res }}" class="card-img-top" alt="Результат">
+                        <div class="card-body">
+                            <a href="{{ file_res }}" download class="btn btn-success" style="width: 100%;">
+                                Скачать результат
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/javascript/cropper.min.js"></script>
+<script src="/static/javascript/interact.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+        crossorigin="anonymous"></script>
+</body>
+</html>
