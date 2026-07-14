@@ -1,0 +1,64 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+bin/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Flask stuff
+instance/
+.webassets-cache
+
+# Virtual Environments (Виртуальное окружение)
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# Environment variables and secrets (Переменные окружения и ключи)
+.env
+.flaskenv
+*.pem
+*.key
+
+# Inline compiled resources (Flask-Assets)
+.sass-cache
+
+# Log files and databases (Логи и базы данных)
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# IDEs and Editors (Настройки редакторов)
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files (Системный мусор)
+.DS_Store
+Thumbs.db
