@@ -35,15 +35,19 @@ def cleanup_uploads(folder, keep_last=2):
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+def notification():
+    return jsonify({
+        "status": "success",
+        "message": f"Если область выделена корректно то обратка в среднем занимает от 10 до 25 секунд"
+    })
 
-def clear_fon_black(path, save):
+def clear_fon_black(path, save, x, y, width, heigh):
     image = cv2.imread(path)
     mask = np.zeros(image.shape[:2], np.uint8)
     bgdModel = np.zeros((1, 65), np.float64)
     fgdModel = np.zeros((1, 65), np.float64)
-
-    rect = (10, 10, image.shape[1] - 50, image.shape[0] - 50)
-
+    notification()
+    rect = (int(x + 1), int(y + 1), int(x + width + 1), int(y + heigh + 1))
     cv2.grabCut(image, mask, rect, bgdModel, fgdModel, 5, cv2.GC_INIT_WITH_RECT)
     mask2 = np.where((mask == 2) | (mask == 0), 0, 1).astype('uint8')
     image = image * mask2[:, :, np.newaxis]
@@ -68,22 +72,42 @@ def receive_coordinates():
     if x is None or y is None or width is None or height is None:
         return jsonify({"status": "error", "message": "Неполные данные"}), 400
 
-    print(f"Получены координаты: X={x}, Y={y}")
-    print(f"Размеры области: {width}x{height}")
+    if 'file_path' not in session:
+        return jsonify({"status": "error", "message": "Файл не найден"}), 400
 
+    file_path = session['file_path']
 
+    unique_result_name = f"result_{uuid.uuid4().hex}_{data.get('original_name')}"
+    file_path_res = os.path.join(app.config['RESULT_FOLDER'], unique_result_name)
+
+    result_path = clear_fon_black(file_path, file_path_res, x, y, width, height)
+    session['result_path'] = result_path
+    session['result_url'] = url_for('static', filename=f'results/{unique_result_name}')
     return jsonify({
         "status": "success",
-        "message": f"Координаты {x}, {y} успешно приняты сервером Flask"
+        "message": "Изображение успешно обработано",
+        "result_url": session['result_url']
     })
-
 
 @app.route('/', methods=['GET', 'POST'])
 def home():
+    if request.method == 'GET' and not request.args:
+        session.clear()
+        for folder in [app.config['UPLOAD_FOLDER'], app.config['RESULT_FOLDER']]:
+            if os.path.exists(folder):
+                for f in os.listdir(folder):
+                    file_path = os.path.join(folder, f)
+                    try:
+                        if os.path.isfile(file_path):
+                            os.remove(file_path)
+                    except Exception as e:
+                        print(f"Ошибка удаления {file_path}: {e}")
     form = main()
     file_url = None
     file_res = None
     mess = None
+    original_name = None
+
     if request.method == 'POST':
         if form.get_image.data:
             file = form.get_image.data
@@ -98,11 +122,23 @@ def home():
                 unique_name = f"{uuid.uuid4().hex}_{original_name}"
                 file_path = os.path.join(app.config['UPLOAD_FOLDER'], unique_name)
                 file.save(file_path)
+
+                session['original_name'] = original_name
+                session['unique_name'] = unique_name
+                session['file_path'] = file_path
+
                 file_url = url_for('static', filename=f'uploads/{unique_name}')
                 mess = "Файл успешно загружен"
 
+    if 'original_name' in session:
+        original_name = session['original_name']
+        file_url = url_for('static', filename=f'uploads/{session["unique_name"]}')
+    if 'result_url' in session:
+        file_res = session['result_url']
+        mess = "Изображение обработано!"
 
-    return render_template('main.html', title='Home', form=form, file=file_url, mess=mess, file_res=file_res)
+    return render_template('main.html', title='Home', form=form, file=file_url,
+                           mess=mess, file_res=file_res, original_name=original_name)
 
 if __name__ == '__main__':
     app.run(port=5000, host='0.0.0.0', debug=True)

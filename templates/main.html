@@ -40,7 +40,7 @@
                     <div class="card">
                         <img src="{{ file }}" class="card-img-top" id="my-image" alt="Изображение">
                         <div class="card-body">
-                            <button onclick="sendCropData()" class="btn btn-primary mt-2" style="width: 100%;">Отправить координаты</button>
+                            <button onclick="sendCropData('{{ original_name }}')" class="btn btn-primary mt-2" style="width: 100%;">Отправить координаты</button>
                             {% if mess %}
                                 <div class="mt-2 alert alert-info" role="alert">
                                     {{ mess }}
