@@ -1,18 +1,31 @@
-//const image = document.getElementById('my-image');
-//
-//const cropper = new Cropper(image, {
-//    aspectRatio: NaN,
-//    viewMode: 1
-//});
-//
-//const checkButton = document.getElementById('my-button');
-//checkButton.addEventListener('click', () => {
-//    // Получаем объект с координатами
-//    const data = cropper.getData(true);
-//
-//    // Теперь в переменных лежат чистые пиксели исходного изображения
-//    console.log('Смещение слева (X):', Math.round(data.x));
-//    console.log('Смещение сверху (Y):', Math.round(data.y));
-//    console.log('Ширина рамки:', Math.round(data.width));
-//    console.log('Высота рамки:', Math.round(data.height));
-//});
+const image = document.getElementById('my-image');
+if (image) {
+    const cropper = new Cropper(image, { aspectRatio: NaN, viewMode: 1 });
+
+    function sendCropData() {
+        const cropData = cropper.getData();
+        fetch('/get_res', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                x: cropData.x,
+                y: cropData.y,
+                width: cropData.width,
+                height: cropData.height
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Ошибка сети: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Получено:', data);
+            alert(data.message || 'Данные успешно отправлены');
+        })
+        .catch(error => console.error('Ошибка:', error));
+    }
+}

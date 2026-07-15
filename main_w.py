@@ -4,11 +4,12 @@ import uuid
 import cv2
 import numpy as np
 from werkzeug.utils import secure_filename
-
+from flask_cors import CORS
 from classes import main
-from flask import Flask, render_template, url_for, request, session, make_response
+from flask import Flask, render_template, url_for, request, session, make_response, jsonify
 
 app = Flask(__name__)
+CORS(app)
 app.config['SECRET_KEY'] = 'yandexlyceum_secret_key'
 UPLOAD_FOLDER = 'static/uploads'
 RESULT_FOLDER = 'static/results'
@@ -52,14 +53,38 @@ def clear_fon_black(path, save):
     return save
 
 
+@app.route('/get_res', methods=['POST'])
+def receive_coordinates():
+    data = request.get_json()
+
+    if not data:
+        return jsonify({"status": "error", "message": "Данные не получены"}), 400
+
+    x = data.get('x')
+    y = data.get('y')
+    width = data.get('width')
+    height = data.get('height')
+
+    if x is None or y is None or width is None or height is None:
+        return jsonify({"status": "error", "message": "Неполные данные"}), 400
+
+    print(f"Получены координаты: X={x}, Y={y}")
+    print(f"Размеры области: {width}x{height}")
+
+
+    return jsonify({
+        "status": "success",
+        "message": f"Координаты {x}, {y} успешно приняты сервером Flask"
+    })
+
+
 @app.route('/', methods=['GET', 'POST'])
 def home():
     form = main()
     file_url = None
     file_res = None
     mess = None
-
-    if request.method == 'POST':  # Проверяем именно POST
+    if request.method == 'POST':
         if form.get_image.data:
             file = form.get_image.data
             if file.filename == '':
@@ -75,10 +100,7 @@ def home():
                 file.save(file_path)
                 file_url = url_for('static', filename=f'uploads/{unique_name}')
                 mess = "Файл успешно загружен"
-        # if form.del_back.data():
-        #     # unique_result_name = f"result_{uuid.uuid4().hex}_{original_name}"
-        #     # file_path_res = os.path.join(app.config['RESULT_FOLDER'], unique_result_name)
-        #     # file_res = clear_fon_black(file_path, file_path_res)
+
 
     return render_template('main.html', title='Home', form=form, file=file_url, mess=mess, file_res=file_res)
 

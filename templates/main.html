@@ -18,7 +18,7 @@
         <div class="col-12">
             <div class="card-container">
                 <!-- Первая карточка с изображением -->
-                {% if file == None %}
+                {% if file == None%}
                     <div class="card empty-card">
                         <div class="card-body text-center">
                         <h5>Пустая карточка</h5>
@@ -40,16 +40,7 @@
                     <div class="card">
                         <img src="{{ file }}" class="card-img-top" id="my-image" alt="Изображение">
                         <div class="card-body">
-                            <form method="post" enctype="multipart/form-data">
-                                {{ form.del_back.label(class="form-label fw-bold") }}
-                                <div class="image-upload-area" onclick="document.getElementById('del_back').click()">
-                                    {{ form.del_back(class="d-none", id="del_back", accept="image/*") }}
-                                </div>
-
-
-
-                                {{ form.submit_del(class="btn btn-primary mt-2 my-button", style="width: 100%;") }}
-                            </form>
+                            <button onclick="sendCropData()" class="btn btn-primary mt-2" style="width: 100%;">Отправить координаты</button>
                             {% if mess %}
                                 <div class="mt-2 alert alert-info" role="alert">
                                     {{ mess }}
@@ -82,6 +73,7 @@
         </div>
     </div>
 </div>
+
 
 <script src="/static/javascript/cropper.min.js"></script>
 <script src="/static/javascript/interact.js"></script>
