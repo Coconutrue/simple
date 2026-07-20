@@ -5,6 +5,11 @@ if (image) {
     function sendCropData(original_name) {
         const cropData = cropper.getData();
 
+        const x = cropData.x;
+        const y = cropData.y;
+        const width = cropData.width;
+        const height = cropData.height;
+
         const button = document.querySelector('.btn-primary');
         const originalText = button.textContent;
         button.textContent = 'Обработка...';
@@ -13,70 +18,79 @@ if (image) {
         fetch('/get_res', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                x: cropData.x,
-                y: cropData.y,
-                width: cropData.width,
-                height: cropData.height,
+                x: x,
+                y: y,
+                width: width,
+                height: height,
                 original_name: original_name
             })
         })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Ошибка сети: ' + response.status);
-            }
-            return response.json();
-        })
+        .then(response => response.json())
         .then(data => {
-            console.log('Получено:', data);
             if (data.status === 'success') {
                 updateResultCard(data.result_url);
-                showMessage('Изображение успешно обработано!', 'success');
+                showNotification('Изображение обработано!');
+
+                button.textContent = 'Готово!';
+                button.disabled = false;
+                button.className = 'btn btn-success mt-2';
+                button.style.width = '100%';
             } else {
-                showMessage(data.message || 'Ошибка обработки', 'error');
+                alert('Ошибка: ' + data.message);
+                button.textContent = originalText;
+                button.disabled = false;
             }
-            button.textContent = originalText;
-            button.disabled = false;
         })
         .catch(error => {
-            console.error('Ошибка:', error);
-            showMessage('Произошла ошибка при обработке', 'error');
+            console.error('Error:', error);
+            alert('Произошла ошибка при обработке');
             button.textContent = originalText;
             button.disabled = false;
         });
     }
 }
 
+function showNotification(message) {
+    const oldNotifications = document.querySelectorAll('.custom-notification');
+    oldNotifications.forEach(el => el.remove());
+
+    const notification = document.createElement('div');
+    notification.className = 'custom-notification alert alert-success position-fixed top-0 start-50 translate-middle-x mt-3';
+    notification.style.zIndex = '9999';
+    notification.style.minWidth = '300px';
+    notification.style.textAlign = 'center';
+    notification.textContent = message;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+
 function updateResultCard(imageUrl) {
-    const cards = document.querySelectorAll('.card');
-    const resultCard = cards[1];
-    if (resultCard) {
+    const cardContainer = document.querySelector('.card-container');
+    const cards = cardContainer.querySelectorAll('.card');
+    if (cards.length >= 2) {
+        const resultCard = cards[1];
         resultCard.innerHTML = `
             <img src="${imageUrl}" class="card-img-top" alt="Результат">
             <div class="card-body">
                 <a href="${imageUrl}" download class="btn btn-success" style="width: 100%;">
                     Скачать результат
                 </a>
+                <form method="post" enctype="multipart/form-data">
+                    <button type="submit" name="submit_back" class="btn btn-primary mt-2" style="width: 100%;">
+                        Обработать новое изображение
+                    </button>
+                </form>
             </div>
         `;
+
         resultCard.classList.remove('empty-card');
-    }
-}
-
-function showMessage(text, type = 'info') {
-    const oldAlerts = document.querySelectorAll('.alert');
-    oldAlerts.forEach(alert => alert.remove());
-
-    const alertDiv = document.createElement('div');
-    alertDiv.className = `mt-2 alert alert-${type === 'success' ? 'success' : 'danger'}`;
-    alertDiv.role = 'alert';
-    alertDiv.textContent = text;
-
-    const firstCard = document.querySelector('.card');
-    if (firstCard) {
-        const cardBody = firstCard.querySelector('.card-body');
-        cardBody.appendChild(alertDiv);
     }
 }

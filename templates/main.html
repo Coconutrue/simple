@@ -65,6 +65,9 @@
                             <a href="{{ file_res }}" download class="btn btn-success" style="width: 100%;">
                                 Скачать результат
                             </a>
+                            <form method="post" enctype="multipart/form-data">
+                                {{ form.submit_back(class="btn btn-primary mt-2", style="width: 100%;") }}
+                            </form>
                         </div>
                     </div>
                 {% endif %}

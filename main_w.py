@@ -145,6 +145,10 @@ def home():
 
                 file_url = url_for('static', filename=f'uploads/{unique_name}')
                 mess = "Файл успешно загружен"
+        elif form.submit_back.data:
+            session.clear()
+            return render_template('main.html', title='Home', form=form, file=None,
+                                   mess=None, file_res=None, original_name=None)
 
     if 'original_name' in session:
         original_name = session['original_name']

@@ -12,3 +12,4 @@ class main(FlaskForm):
     submit = SubmitField('Отправить')
     del_back = FileField('Убрать выделение', validators=[DataRequired()])
     submit_del = SubmitField('убрать фон')
+    submit_back = SubmitField('Обработать новое изображение')
