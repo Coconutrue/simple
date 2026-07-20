@@ -1,6 +1,7 @@
 import os
 import uuid
-
+from PIL import Image
+from rembg import remove
 import cv2
 import numpy as np
 from werkzeug.utils import secure_filename
@@ -57,6 +58,21 @@ def clear_fon_black(path, save, x, y, width, heigh):
     return save
 
 
+
+def crop_with_ai(image_path, save, x, y, w, h):
+    img = Image.open(image_path)
+
+    # Сначала вырезаем прямоугольник, переданный из JS
+    cropped_box = img.crop((x, y, x + w, y + h))
+
+    # Нейросеть удаляет фон, оставляя только объект по контуру
+    result = remove(cropped_box)
+
+    result.save(save)
+
+    return save
+
+
 @app.route('/get_res', methods=['POST'])
 def receive_coordinates():
     data = request.get_json()
@@ -80,7 +96,7 @@ def receive_coordinates():
     unique_result_name = f"result_{uuid.uuid4().hex}_{data.get('original_name')}"
     file_path_res = os.path.join(app.config['RESULT_FOLDER'], unique_result_name)
 
-    result_path = clear_fon_black(file_path, file_path_res, x, y, width, height)
+    result_path = crop_with_ai(file_path, file_path_res, x, y, width, height)
     session['result_path'] = result_path
     session['result_url'] = url_for('static', filename=f'results/{unique_result_name}')
     return jsonify({
